@@ -328,3 +328,13 @@ minetest.register_abm({
 minetest.register_lbm({
 	label = "Whirlpool Modular Wasser wiederherstellen",
 	name = modname .. ":restore_whirlpool_modular_water",
+	nodenames = {
+		modname .. ":whirlpool_treppe",
+		modname .. ":whirlpool_mitte_aus",
+		modname .. ":whirlpool_mitte_an",
+	},
+	run_at_every_load = true,
+	action = function(pos)
+		set_water_at(pos, true)
+	end,
+})
