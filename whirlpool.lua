@@ -345,7 +345,7 @@ minetest.register_node(modname .. ":whirlpool_komplett", {
 
 -- Klick-Weiterleitung für alle unteren Beckenblöcke (Blubber an/aus oder Shift+Klick = Sitzen)
 for _, suffix in ipairs({"unten_ecke", "unten_seite", "unten_einstieg", "mitte_aus", "mitte_an"}) do
-	minetest.override_item(modname .. ":" .. suffix, {
+	minetest.override_item(modname .. ":whirlpool_" .. suffix, {
 		on_rightclick = function(pos, node, clicker)
 			local meta = minetest.get_meta(pos)
 			local main_str = meta:get_string("main_pos")
