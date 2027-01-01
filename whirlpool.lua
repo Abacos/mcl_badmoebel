@@ -26,7 +26,6 @@ local function rotate_offset(off, param2)
 end
 
 -- 2. HILFSBLÖCKE FÜR UNTEREN WEISSEN BECKENRAND (INKL. ECKE & TREPPE)
--- Unten: Weiße Ecke (4x an den Ecken)
 minetest.register_node(modname .. ":whirlpool_unten_ecke", {
 	description = "Whirlpool Becken-Ecke (Weiss)",
 	drawtype = "nodebox",
@@ -36,22 +35,18 @@ minetest.register_node(modname .. ":whirlpool_unten_ecke", {
 	node_box = {
 		type = "fixed",
 		fixed = {
-			-- Boden
 			{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
-			-- Innere Sitzstufe
 			{-0.50, -0.35, -0.50, 0.50, 0.05, 0.50},
-			-- Hoher Außenrand vorne (-Z) und links (-X)
 			{-0.50, 0.05, -0.50, 0.50, 0.50, -0.25},
 			{-0.50, 0.05, -0.50, -0.25, 0.50, 0.50},
 		}
 	},
-	groups = {not_in_creative_inventory = 1},
-	drop = "",
+	groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
+	drop = modname .. ":whirlpool_komplett",
 	after_place_node = function(pos) set_water_at(pos, true) end,
 	on_destruct = function(pos) set_water_at(pos, false) end,
 })
 
--- Unten: Weiße Beckenwand / Treppe (3x an den geschlossenen Seiten)
 minetest.register_node(modname .. ":whirlpool_unten_seite", {
 	description = "Whirlpool Beckenwand (Weiss)",
 	drawtype = "nodebox",
@@ -61,21 +56,17 @@ minetest.register_node(modname .. ":whirlpool_unten_seite", {
 	node_box = {
 		type = "fixed",
 		fixed = {
-			-- Boden
 			{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
-			-- Innere Sitzstufe
 			{-0.50, -0.35, -0.50, 0.50, 0.05, 0.50},
-			-- Hoher Außenrand (-Z = außen)
 			{-0.50, 0.05, -0.50, 0.50, 0.50, -0.25},
 		}
 	},
-	groups = {not_in_creative_inventory = 1},
-	drop = "",
+	groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
+	drop = modname .. ":whirlpool_komplett",
 	after_place_node = function(pos) set_water_at(pos, true) end,
 	on_destruct = function(pos) set_water_at(pos, false) end,
 })
 
--- Unten: Einstieg vorne mittig mit 2 Außentreppenstufen + Schwelle
 minetest.register_node(modname .. ":whirlpool_unten_einstieg", {
 	description = "Whirlpool Einstieg & Treppe (Weiss)",
 	drawtype = "nodebox",
@@ -86,18 +77,16 @@ minetest.register_node(modname .. ":whirlpool_unten_einstieg", {
 		type = "fixed",
 		fixed = {
 			{-0.50, -0.50, -0.50, 0.50, 0.50, 0.50},
-			-- 2 Außentreppenstufen vorne (-Z)
 			{-0.45, -0.50, -1.25, 0.45, -0.15, -0.50},
 			{-0.45, -0.15, -0.88, 0.45, 0.20, -0.50},
 		}
 	},
-	groups = {not_in_creative_inventory = 1},
-	drop = "",
+	groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
+	drop = modname .. ":whirlpool_komplett",
 	after_place_node = function(pos) set_water_at(pos, true) end,
 	on_destruct = function(pos) set_water_at(pos, false) end,
 })
 
--- Unten: Weiße Mittelfliese (mit Blubber-Zustand)
 for _, state in ipairs({"aus", "an"}) do
 	minetest.register_node(modname .. ":whirlpool_mitte_" .. state, {
 		description = "Whirlpool Mittelfliese",
@@ -111,8 +100,8 @@ for _, state in ipairs({"aus", "an"}) do
 				{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
 			}
 		},
-		groups = {not_in_creative_inventory = 1},
-		drop = "",
+		groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
+		drop = modname .. ":whirlpool_komplett",
 		after_place_node = function(pos) set_water_at(pos, true) end,
 		on_destruct = function(pos) set_water_at(pos, false) end,
 	})
@@ -134,8 +123,8 @@ minetest.register_node(modname .. ":whirlpool_glas_ecke", {
 			{-0.50, -0.50, -0.50, -0.42, 1.50, 0.50},
 		}
 	},
-	groups = {not_in_creative_inventory = 1},
-	drop = "",
+	groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
+	drop = modname .. ":whirlpool_komplett",
 })
 
 for _, state in ipairs({"aus", "an"}) do
@@ -150,21 +139,24 @@ for _, state in ipairs({"aus", "an"}) do
 		node_box = {
 			type = "fixed",
 			fixed = {
-				-- Außenwand (-Z)
 				{-0.50, -0.50, -0.50, 0.50, 1.50, -0.42},
-				-- Armatur & Regenduschkopf nach innen (+Z)
 				{-0.15, 0.45, -0.42, 0.15, 0.70, -0.32},
 				{-0.03, 0.70, -0.42, 0.03, 1.45, -0.37},
 				{-0.03, 1.40, -0.42, 0.03, 1.46, 0.25},
 				{-0.22, 1.35, 0.05, 0.22, 1.41, 0.45},
 			}
 		},
-		groups = {not_in_creative_inventory = 1},
-		drop = "",
+		groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
+		drop = modname .. ":whirlpool_komplett",
 		on_rightclick = function(pos, node)
+			local meta = minetest.get_meta(pos)
+			local main_str = meta:get_string("main_pos")
 			local next_state = (state == "aus") and "an" or "aus"
 			node.name = modname .. ":whirlpool_wand_dusche_" .. next_state
 			minetest.swap_node(pos, node)
+			if main_str ~= "" then
+				minetest.get_meta(pos):set_string("main_pos", main_str)
+			end
 		end,
 	})
 end
@@ -186,22 +178,27 @@ for _, state in ipairs({"zu", "auf"}) do
 			type = "fixed",
 			fixed = {door_box},
 		},
-		groups = {not_in_creative_inventory = 1},
-		drop = "",
+		groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
+		drop = modname .. ":whirlpool_komplett",
 		on_rightclick = function(pos, node)
+			local meta = minetest.get_meta(pos)
+			local main_str = meta:get_string("main_pos")
 			local next_state = (state == "zu") and "auf" or "zu"
 			node.name = modname .. ":whirlpool_wand_tuer_" .. next_state
 			minetest.swap_node(pos, node)
+			if main_str ~= "" then
+				minetest.get_meta(pos):set_string("main_pos", main_str)
+			end
 		end,
 	})
 end
 -- 4. MEHRSPIELER-SITZ-ENTITY (5 Sitzplätze im fertigen 3x3 Whirlpool)
 local sitz_offsets = {
-	{x = 1, y = -0.35, z = 2}, -- Hinten Mitte
-	{x = 0, y = -0.35, z = 2}, -- Hinten Links
-	{x = 2, y = -0.35, z = 2}, -- Hinten Rechts
-	{x = 0, y = -0.35, z = 1}, -- Links Mitte
-	{x = 2, y = -0.35, z = 1}, -- Rechts Mitte
+	{x = 1, y = -0.35, z = 2},
+	{x = 0, y = -0.35, z = 2},
+	{x = 2, y = -0.35, z = 2},
+	{x = 0, y = -0.35, z = 1},
+	{x = 2, y = -0.35, z = 1},
 }
 
 minetest.register_entity(modname .. ":whirlpool_sitz_entity", {
@@ -284,17 +281,16 @@ local function rot_p2(base_p2, turn)
 end
 
 local function build_full_whirlpool(pos, p2)
-	-- Unterer Ring + Mitte (9 Blöcke auf Y = 0)
 	local layout_unten = {
-		{x = 0, z = 0, name = "whirlpool_unten_ecke", turn = 0},     -- Vorne Links
-		{x = 1, z = 0, name = "whirlpool_unten_einstieg", turn = 0}, -- Vorne Mitte (Treppe)
-		{x = 2, z = 0, name = "whirlpool_unten_ecke", turn = 3},     -- Vorne Rechts
-		{x = 0, z = 1, name = "whirlpool_unten_seite", turn = 1},    -- Links Mitte
-		{x = 1, z = 1, name = "whirlpool_mitte_aus", turn = 0},      -- Mitte (Fliese)
-		{x = 2, z = 1, name = "whirlpool_unten_seite", turn = 3},    -- Rechts Mitte
-		{x = 0, z = 2, name = "whirlpool_unten_ecke", turn = 1},     -- Hinten Links
-		{x = 1, z = 2, name = "whirlpool_unten_seite", turn = 2},    -- Hinten Mitte
-		{x = 2, z = 2, name = "whirlpool_unten_ecke", turn = 2},     -- Hinten Rechts
+		{x = 0, z = 0, name = "whirlpool_unten_ecke", turn = 0},
+		{x = 1, z = 0, name = "whirlpool_unten_einstieg", turn = 0},
+		{x = 2, z = 0, name = "whirlpool_unten_ecke", turn = 3},
+		{x = 0, z = 1, name = "whirlpool_unten_seite", turn = 1},
+		{x = 1, z = 1, name = "whirlpool_mitte_aus", turn = 0},
+		{x = 2, z = 1, name = "whirlpool_unten_seite", turn = 3},
+		{x = 0, z = 2, name = "whirlpool_unten_ecke", turn = 1},
+		{x = 1, z = 2, name = "whirlpool_unten_seite", turn = 2},
+		{x = 2, z = 2, name = "whirlpool_unten_ecke", turn = 2},
 	}
 
 	for _, item in ipairs(layout_unten) do
@@ -303,9 +299,9 @@ local function build_full_whirlpool(pos, p2)
 		set_water_at(p, true)
 		local meta = minetest.get_meta(p)
 		meta:set_string("main_pos", minetest.pos_to_string(pos))
+		meta:set_int("main_p2", p2)
 	end
 
-	-- Obere Glasumrandung (8 Blöcke auf Y = 1: 4x Glasecke, 3x Duschwand, 1x Tür)
 	local layout_oben = {
 		{x = 0, z = 0, name = "whirlpool_glas_ecke", turn = 0},
 		{x = 1, z = 0, name = "whirlpool_wand_tuer_zu", turn = 0},
@@ -322,6 +318,7 @@ local function build_full_whirlpool(pos, p2)
 		minetest.set_node(p, {name = modname .. ":" .. item.name, param2 = rot_p2(p2, item.turn)})
 		local meta = minetest.get_meta(p)
 		meta:set_string("main_pos", minetest.pos_to_string(pos))
+		meta:set_int("main_p2", p2)
 	end
 end
 
@@ -343,7 +340,30 @@ minetest.register_node(modname .. ":whirlpool_komplett", {
 	end,
 })
 
--- Klick-Weiterleitung für alle unteren Beckenblöcke (Blubber an/aus oder Shift+Klick = Sitzen)
+-- Einheitlicher Abbau-Handler: Egal welcher der 17 Blöcke abgebaut wird, der gesamte Whirlpool verschwindet
+local function destroy_whole_whirlpool(pos)
+	set_water_at(pos, false)
+	local meta = minetest.get_meta(pos)
+	local main_str = meta:get_string("main_pos")
+	if main_str == "" then return end
+	meta:set_string("main_pos", "")
+	local main_pos = minetest.string_to_pos(main_str)
+	for dx = -2, 2 do
+		for dz = -2, 2 do
+			for dy = 0, 1 do
+				local p = {x = main_pos.x + dx, y = main_pos.y + dy, z = main_pos.z + dz}
+				local m = minetest.get_meta(p)
+				if m:get_string("main_pos") == main_str then
+					m:set_string("main_pos", "")
+					set_water_at(p, false)
+					minetest.remove_node(p)
+				end
+			end
+		end
+	end
+end
+
+-- Klick- & Abbau-Logik für alle 9 unteren Beckenblöcke
 for _, suffix in ipairs({"unten_ecke", "unten_seite", "unten_einstieg", "mitte_aus", "mitte_an"}) do
 	minetest.override_item(modname .. ":whirlpool_" .. suffix, {
 		on_rightclick = function(pos, node, clicker)
@@ -351,42 +371,41 @@ for _, suffix in ipairs({"unten_ecke", "unten_seite", "unten_einstieg", "mitte_a
 			local main_str = meta:get_string("main_pos")
 			if main_str == "" then return end
 			local main_pos = minetest.string_to_pos(main_str)
-			local main_node = minetest.get_node(main_pos)
+			local main_p2 = meta:get_int("main_p2")
 
 			if clicker and clicker:get_player_control().sneak then
-				sit_in_whirlpool(main_pos, main_node.param2, clicker)
+				sit_in_whirlpool(main_pos, main_p2, clicker)
 				return
 			end
 
-			local mitte_pos = vector.add(main_pos, rotate_offset({x = 1, y = 0, z = 1}, main_node.param2))
+			local mitte_pos = vector.add(main_pos, rotate_offset({x = 1, y = 0, z = 1}, main_p2))
 			local mn = minetest.get_node(mitte_pos)
+			local m_meta = minetest.get_meta(mitte_pos)
+			local saved_main = m_meta:get_string("main_pos")
+			local saved_p2 = m_meta:get_int("main_p2")
+
 			if mn.name == modname .. ":whirlpool_mitte_aus" then
 				minetest.swap_node(mitte_pos, {name = modname .. ":whirlpool_mitte_an", param2 = mn.param2})
 			elseif mn.name == modname .. ":whirlpool_mitte_an" then
 				minetest.swap_node(mitte_pos, {name = modname .. ":whirlpool_mitte_aus", param2 = mn.param2})
 			end
+			local new_meta = minetest.get_meta(mitte_pos)
+			new_meta:set_string("main_pos", saved_main)
+			new_meta:set_int("main_p2", saved_p2)
 			set_water_at(mitte_pos, true)
 		end,
-		on_destruct = function(pos)
-			set_water_at(pos, false)
-			local meta = minetest.get_meta(pos)
-			local main_str = meta:get_string("main_pos")
-			if main_str == "" then return end
-			local main_pos = minetest.string_to_pos(main_str)
-			-- Räumt beim Abbauen einer Ecke alle Teile des 3x3 Whirlpools sauber weg
-			for dx = -2, 2 do
-				for dz = -2, 2 do
-					for dy = 0, 1 do
-						local p = {x = main_pos.x + dx, y = main_pos.y + dy, z = main_pos.z + dz}
-						local m = minetest.get_meta(p)
-						if m:get_string("main_pos") == main_str then
-							set_water_at(p, false)
-							minetest.remove_node(p)
-						end
-					end
-				end
-			end
-		end,
+		on_destruct = destroy_whole_whirlpool,
+	})
+end
+
+-- Abbau-Logik auch für alle 8 oberen Glas-Elemente
+for _, glas_name in ipairs({
+	"whirlpool_glas_ecke",
+	"whirlpool_wand_dusche_aus", "whirlpool_wand_dusche_an",
+	"whirlpool_wand_tuer_zu", "whirlpool_wand_tuer_auf",
+}) do
+	minetest.override_item(modname .. ":" .. glas_name, {
+		on_destruct = destroy_whole_whirlpool,
 	})
 end
 
