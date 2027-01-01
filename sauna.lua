@@ -471,3 +471,13 @@ minetest.register_abm({
 			time = 0.5,
 			minpos = {x = pos.x - 0.22, y = pos.y + 0.45, z = pos.z - 0.22},
 			maxpos = {x = pos.x + 0.22, y = pos.y + 0.60, z = pos.z + 0.22},
+			minvel = {x = -0.12, y = 0.40, z = -0.12},
+			maxvel = {x = 0.12, y = 0.85, z = 0.12},
+			minexptime = 0.8,
+			maxexptime = 1.3,
+			minsize = 1.8,
+			maxsize = 3.2,
+			texture = "mcl_badmoebel_blase.png",
+		})
+	end,
+})
