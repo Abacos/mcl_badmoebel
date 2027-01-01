@@ -98,27 +98,33 @@ for _, state in ipairs({"aus", "an"}) do
 	})
 end
 
--- 3. TRANSPARENTE WASSER-EBENE (sitzt auf Y = +1 als schwebende transparente Wasseroberfläche auf Y = -0.64 = exakt +0.36 im Becken!)
+-- 3. TRANSPARENTE WASSER-EBENE ALS EIGENES UV-GEMAPPTES 3D-MESH (models/whirlpool_wasser.obj)
 minetest.register_node(modname .. ":whirlpool_wasser_mitte", {
 	description = "Whirlpool Transparentes Flusswasser",
-	drawtype = "nodebox",
+	drawtype = "mesh",
+	mesh = "whirlpool_wasser.obj",
 	paramtype = "light",
 	paramtype2 = "facedir",
 	walkable = false,
 	pointable = false,
 	sunlight_propagates = true,
 	use_texture_alpha = "blend",
-	tiles = {wasser_tile},
-	node_box = {
-		type = "fixed",
-		fixed = {
-			-- Deckt das gesamte innere Becken (-1.25 .. +1.25) auf Höhe Y = +0.36 ab, ohne durch den weißen Rand zu schauen!
-			{-1.25, -0.66, -1.25, 1.25, -0.64, 1.25},
-		}
+	tiles = {
+		{
+			name = "mcl_badmoebel_flusswasser.png",
+			backface_culling = false,
+			animation = {
+				type = "vertical_frames",
+				aspect_w = 16,
+				aspect_h = 16,
+				length = 1.5,
+			},
+		},
 	},
 	groups = {not_in_creative_inventory = 1},
 	drop = "",
 })
+
 
 -- 4. OBERE GLAS-ELEMENTE (4x Glasecke, 3x Vorwand-Duschwand, 1x Glastür)
 minetest.register_node(modname .. ":whirlpool_glas_ecke", {
