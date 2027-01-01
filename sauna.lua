@@ -1,8 +1,7 @@
 local modname = mcl_badmoebel.modname
 
--- Echte VoxeLibre-Texturen (Fichtenholz, Eiche, Klarglas, Bruchstein & rote Glut)
+-- Echte funktionierende VoxeLibre-Texturen (kein grünes Fallback mehr!)
 local holz_tile = "mcl_core_planks_spruce.png"
-local holz_decke_tile = "mcl_core_planks_oak.png"
 local glas_tile = "mcl_badmoebel_klarglas.png"
 local ofen_tile = "mcl_core_cobble.png"
 local glut_tile = "mcl_core_redstone_block.png"
@@ -93,7 +92,7 @@ local function use_sauna_spot(spot_pos, pose_name, y_attach, yaw, exit_pos, play
 	end
 end
 
--- 2. SAUNA-WÄNDE & DECKE (3 Blöcke hoch: Y=0, Y=1, Y=2)
+-- 2. SAUNA-AUSSENWÄNDE & DECKE (100 % lückenlos rundherum!)
 minetest.register_node(modname .. ":sauna_wand", {
 	description = "Sauna Holzwand",
 	drawtype = "nodebox",
@@ -130,7 +129,7 @@ minetest.register_node(modname .. ":sauna_wand_decke", {
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = {holz_decke_tile, holz_decke_tile, holz_tile, holz_tile, holz_tile, holz_tile},
+	tiles = {holz_tile},
 	node_box = {
 		type = "fixed",
 		fixed = {
@@ -147,7 +146,7 @@ minetest.register_node(modname .. ":sauna_ecke_decke", {
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = {holz_decke_tile, holz_decke_tile, holz_tile, holz_tile, holz_tile, holz_tile},
+	tiles = {holz_tile},
 	node_box = {
 		type = "fixed",
 		fixed = {
@@ -165,7 +164,7 @@ minetest.register_node(modname .. ":sauna_decke_mitte", {
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = {holz_decke_tile},
+	tiles = {holz_tile},
 	node_box = {
 		type = "fixed",
 		fixed = {{-0.50, 0.38, -0.50, 0.50, 0.50, 0.50}}
@@ -174,62 +173,130 @@ minetest.register_node(modname .. ":sauna_decke_mitte", {
 	drop = modname .. ":sauna_komplett",
 })
 
--- 3. ECHTE HOLZ-LIEGEN (2 BLÖCKE LANG: KOPFTEIL MIT HOLZKISSEN + FUSSTEIL) & SITZBANK
+-- 3. INNENMÖBEL: 2-BLOCK-HOLZBETTEN & SITZBÄNKE (mit integrierter Außenwand an der Rück-/Seitenwand!)
+-- Kopfteil an der rechten Wand (+X = Außenwand rechts)
 minetest.register_node(modname .. ":sauna_bett_kopf", {
 	description = "Sauna Holzbett (Kopfteil mit Kissen)",
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = {holz_decke_tile, holz_tile, holz_tile, holz_tile, holz_tile, holz_tile},
+	tiles = {holz_tile},
+	node_box = {
+		type = "fixed",
+		fixed = {
+			-- Rechte Außenwand (+X)
+			{0.38, -0.50, -0.50, 0.50, 0.50, 0.50},
+			-- Liegefläche auf Y = 0.06
+			{-0.50, -0.06, -0.50, 0.38, 0.06, 0.50},
+			-- Beine
+			{0.24, -0.50, -0.50, 0.38, -0.06, -0.36},
+			{0.24, -0.50, 0.36, 0.38, -0.06, 0.50},
+			-- Ergonomisches Holz-Kopfkissen rechts
+			{0.02, 0.06, -0.35, 0.34, 0.16, 0.35},
+		}
+	},
+	groups = {choppy = 2, hand = 1, not_in_creative_inventory = 1},
+	drop = modname .. ":sauna_komplett",
+})
+
+-- Fußteil in der Mitte
+minetest.register_node(modname .. ":sauna_bett_fuss", {
+	description = "Sauna Holzbett (Fussteil)",
+	drawtype = "nodebox",
+	paramtype = "light",
+	paramtype2 = "facedir",
+	tiles = {holz_tile},
 	node_box = {
 		type = "fixed",
 		fixed = {
 			{-0.50, -0.06, -0.50, 0.50, 0.06, 0.50},
 			{-0.50, -0.50, -0.50, -0.36, -0.06, -0.36},
 			{-0.50, -0.50, 0.36, -0.36, -0.06, 0.50},
-			{-0.42, 0.06, -0.35, -0.08, 0.16, 0.35},
 		}
 	},
 	groups = {choppy = 2, hand = 1, not_in_creative_inventory = 1},
 	drop = modname .. ":sauna_komplett",
 })
 
-minetest.register_node(modname .. ":sauna_bett_fuss", {
-	description = "Sauna Holzbett (Fussteil)",
+-- Hinteres Kopfteil (in der hinteren rechten Ecke: rechte Wand + Rückwand geschlossen!)
+minetest.register_node(modname .. ":sauna_bett_kopf_ecke", {
+	description = "Sauna Holzbett oben (Kopfteil Ecke)",
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = {holz_decke_tile, holz_tile, holz_tile, holz_tile, holz_tile, holz_tile},
+	tiles = {holz_tile},
 	node_box = {
 		type = "fixed",
 		fixed = {
-			{-0.50, -0.06, -0.50, 0.50, 0.06, 0.50},
-			{0.36, -0.50, -0.50, 0.50, -0.06, -0.36},
-			{0.36, -0.50, 0.36, 0.50, -0.06, 0.50},
+			{0.38, -0.50, -0.50, 0.50, 0.50, 0.50},
+			{-0.50, -0.50, 0.38, 0.50, 0.50, 0.50},
+			{-0.50, -0.06, -0.50, 0.38, 0.06, 0.38},
+			{0.02, 0.06, -0.35, 0.34, 0.16, 0.32},
 		}
 	},
 	groups = {choppy = 2, hand = 1, not_in_creative_inventory = 1},
 	drop = modname .. ":sauna_komplett",
 })
 
-minetest.register_node(modname .. ":sauna_sitz_bank", {
-	description = "Sauna Holz-Sitzbank",
+-- Hinteres Fußteil (mit Rückwand +Z geschlossen!)
+minetest.register_node(modname .. ":sauna_bett_fuss_wand", {
+	description = "Sauna Holzbett oben (Fussteil Wand)",
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = {holz_decke_tile, holz_tile, holz_tile, holz_tile, holz_tile, holz_tile},
+	tiles = {holz_tile},
 	node_box = {
 		type = "fixed",
 		fixed = {
-			{-0.50, -0.50, -0.50, 0.50, 0.50, -0.38},
-			{-0.50, -0.06, -0.38, 0.50, 0.06, 0.45},
-			{-0.50, -0.50, 0.32, 0.50, -0.06, 0.45},
+			{-0.50, -0.50, 0.38, 0.50, 0.50, 0.50},
+			{-0.50, -0.06, -0.50, 0.50, 0.06, 0.38},
 		}
 	},
 	groups = {choppy = 2, hand = 1, not_in_creative_inventory = 1},
 	drop = modname .. ":sauna_komplett",
 })
--- 4. SAUNAOFEN & 2-BLOCK-HOHE SAUNA-GLASTÜR
+
+-- Sitzbank links entlang der linken Wand (-X = Außenwand links!)
+minetest.register_node(modname .. ":sauna_sitz_links", {
+	description = "Sauna Holz-Sitzbank (Links)",
+	drawtype = "nodebox",
+	paramtype = "light",
+	paramtype2 = "facedir",
+	tiles = {holz_tile},
+	node_box = {
+		type = "fixed",
+		fixed = {
+			-- Linke Außenwand (-X)
+			{-0.50, -0.50, -0.50, -0.38, 0.50, 0.50},
+			-- Sitzfläche nach rechts (+X)
+			{-0.38, -0.06, -0.50, 0.45, 0.06, 0.50},
+			{0.32, -0.50, -0.50, 0.45, -0.06, 0.50},
+		}
+	},
+	groups = {choppy = 2, hand = 1, not_in_creative_inventory = 1},
+	drop = modname .. ":sauna_komplett",
+})
+
+-- Sitzbank hinten links in der Ecke (-X und +Z geschlossen!)
+minetest.register_node(modname .. ":sauna_sitz_ecke_oben", {
+	description = "Sauna Holz-Sitzbank (Ecke oben)",
+	drawtype = "nodebox",
+	paramtype = "light",
+	paramtype2 = "facedir",
+	tiles = {holz_tile},
+	node_box = {
+		type = "fixed",
+		fixed = {
+			{-0.50, -0.50, -0.50, -0.38, 0.50, 0.50},
+			{-0.50, -0.50, 0.38, 0.50, 0.50, 0.50},
+			{-0.38, -0.06, -0.50, 0.45, 0.06, 0.38},
+		}
+	},
+	groups = {choppy = 2, hand = 1, not_in_creative_inventory = 1},
+	drop = modname .. ":sauna_komplett",
+})
+
+-- 4. SAUNAOFEN & KRISTALLKLARE 2-BLOCK-HOHE GLASTÜR
 for _, state in ipairs({"aus", "an"}) do
 	local top_tile = (state == "an") and glut_tile or ofen_tile
 	minetest.register_node(modname .. ":sauna_ofen_" .. state, {
@@ -242,14 +309,14 @@ for _, state in ipairs({"aus", "an"}) do
 		node_box = {
 			type = "fixed",
 			fixed = {
-				-- Vorderwand (-Z) & rechte Ecke (+X)
+				-- Vorderwand (-Z) & rechte Außenwand (+X)
 				{-0.50, -0.50, -0.50, 0.50, 0.50, -0.38},
 				{0.38, -0.50, -0.50, 0.50, 0.50, 0.50},
-				-- Ofenkorpus vor der Vorderwand
+				-- Ofenkorpus vorne rechts
 				{-0.32, -0.50, -0.32, 0.30, 0.30, 0.25},
 				-- Glühende Saunasteine oben
 				{-0.26, 0.30, -0.26, 0.24, 0.42, 0.19},
-				-- Holz-Schutzgitter
+				-- Schutzgitter
 				{-0.38, 0.16, 0.27, 0.34, 0.24, 0.33},
 				{-0.38, 0.16, -0.34, -0.32, 0.24, 0.33},
 			}
@@ -287,14 +354,11 @@ for _, state in ipairs({"zu", "auf"}) do
 		paramtype2 = "facedir",
 		use_texture_alpha = "blend",
 		sunlight_propagates = true,
-		tiles = {holz_tile, holz_tile, glas_tile, glas_tile, glas_tile, glas_tile},
+		-- Reines Klarglas wie bei der Dusche (nicht milchig/lila!)
+		tiles = {glas_tile},
 		node_box = {
 			type = "fixed",
-			fixed = {
-				door_box,
-				-- Linker Pfosten der Ecke (-X)
-				{-0.50, -0.50, -0.50, -0.38, 1.50, 0.50},
-			}
+			fixed = {door_box},
 		},
 		groups = {choppy = 2, hand = 1, not_in_creative_inventory = 1},
 		drop = modname .. ":sauna_komplett",
@@ -314,8 +378,7 @@ for _, state in ipairs({"zu", "auf"}) do
 	})
 end
 
--- 5. KOMPLETT-BAUSATZ NACH DEINEM GRUNDRISS (3 breit x 4 tief x 3 hoch!)
--- x = 0..2 (3 breit), z = 0..3 (4 tief), y = 0..2 (3 hoch)
+-- 5. KOMPLETT-BAUSATZ: 3x4x3 REISTERRASSEN-SAUNA (100 % lückenlos!)
 local function set_sauna_part(main_pos, main_p2, off, name, turn)
 	local p = vector.add(main_pos, rotate_offset(off, main_p2))
 	minetest.set_node(p, {name = modname .. ":" .. name, param2 = rot_p2(main_p2, turn)})
@@ -325,23 +388,23 @@ local function set_sauna_part(main_pos, main_p2, off, name, turn)
 end
 
 local function build_full_sauna(pos, p2)
-	-- === EBENE 0 (Y = 0, Boden): Tür vorne links, Ofen vorne rechts, L-Sitzbank links (z=1..2), untere Liege (z=2) ===
-	set_sauna_part(pos, p2, {x = 0, y = 0, z = 0}, "sauna_tuer_zu", 0)    -- Vorne Links: Glastür (2 hoch)
-	set_sauna_part(pos, p2, {x = 1, y = 0, z = 0}, "sauna_wand", 0)       -- Vorne Mitte: Wand zwischen Tür & Ofen
-	set_sauna_part(pos, p2, {x = 2, y = 0, z = 0}, "sauna_ofen_aus", 0)   -- Vorne Rechts: Saunaofen
+	-- === EBENE 0 (Y = 0, Boden) ===
+	set_sauna_part(pos, p2, {x = 0, y = 0, z = 0}, "sauna_tuer_zu", 0)      -- Vorne Links: Klarglastür (2 hoch)
+	set_sauna_part(pos, p2, {x = 1, y = 0, z = 0}, "sauna_wand", 0)         -- Vorne Mitte: Wand
+	set_sauna_part(pos, p2, {x = 2, y = 0, z = 0}, "sauna_ofen_aus", 0)     -- Vorne Rechts: Saunaofen
 
-	set_sauna_part(pos, p2, {x = 0, y = 0, z = 1}, "sauna_sitz_bank", 1)  -- Links (z=1): Sitzbank 1 (unten)
-	set_sauna_part(pos, p2, {x = 2, y = 0, z = 1}, "sauna_wand", 3)       -- Rechts (z=1): Freier Einstieg / Wand
+	set_sauna_part(pos, p2, {x = 0, y = 0, z = 1}, "sauna_sitz_links", 0)   -- Links (z=1): Sitzbank 1 (unten)
+	set_sauna_part(pos, p2, {x = 2, y = 0, z = 1}, "sauna_wand", 3)         -- Rechts (z=1): Wand
 
-	set_sauna_part(pos, p2, {x = 0, y = 0, z = 2}, "sauna_sitz_bank", 1)  -- Links (z=2): Sitzbank 2 (unten)
-	set_sauna_part(pos, p2, {x = 1, y = 0, z = 2}, "sauna_bett_fuss", 3)  -- Mitte (z=2): Untere Holz-Liege (Fußteil)
-	set_sauna_part(pos, p2, {x = 2, y = 0, z = 2}, "sauna_bett_kopf", 3)  -- Rechts (z=2): Untere Holz-Liege (Kopfteil an Wand)
+	set_sauna_part(pos, p2, {x = 0, y = 0, z = 2}, "sauna_sitz_links", 0)   -- Links (z=2): Sitzbank 2 (unten)
+	set_sauna_part(pos, p2, {x = 1, y = 0, z = 2}, "sauna_bett_fuss", 0)    -- Mitte (z=2): Untere Holz-Liege (Fußteil)
+	set_sauna_part(pos, p2, {x = 2, y = 0, z = 2}, "sauna_bett_kopf", 0)    -- Rechts (z=2): Untere Holz-Liege (Kopfteil)
 
-	set_sauna_part(pos, p2, {x = 0, y = 0, z = 3}, "sauna_ecke", 1)       -- Hinten Links (z=3): Unterbau unter oberer Sitzbank
-	set_sauna_part(pos, p2, {x = 1, y = 0, z = 3}, "sauna_wand", 2)       -- Hinten Mitte (z=3): Unterbau unter oberer Liege
-	set_sauna_part(pos, p2, {x = 2, y = 0, z = 3}, "sauna_ecke", 2)       -- Hinten Rechts (z=3): Unterbau unter oberer Liege
+	set_sauna_part(pos, p2, {x = 0, y = 0, z = 3}, "sauna_ecke", 1)         -- Hinten Links (z=3): Unterbau unter oberer Sitzbank
+	set_sauna_part(pos, p2, {x = 1, y = 0, z = 3}, "sauna_wand", 2)         -- Hinten Mitte (z=3): Unterbau unter oberer Liege
+	set_sauna_part(pos, p2, {x = 2, y = 0, z = 3}, "sauna_ecke", 2)         -- Hinten Rechts (z=3): Unterbau unter oberer Liege
 
-	-- === EBENE 1 (Y = 1, Mitte): Obere Reisterrasse (z=3 hinten: obere Sitzbank links + obere 2-Block-Liege rechts) ===
+	-- === EBENE 1 (Y = 1, Obere Reisterrasse) ===
 	-- (0, 1, 0) bleibt frei für die 2 Blöcke hohe Glastür!
 	set_sauna_part(pos, p2, {x = 1, y = 1, z = 0}, "sauna_wand", 0)
 	set_sauna_part(pos, p2, {x = 2, y = 1, z = 0}, "sauna_ecke", 3)
@@ -352,11 +415,11 @@ local function build_full_sauna(pos, p2)
 	set_sauna_part(pos, p2, {x = 0, y = 1, z = 2}, "sauna_wand", 1)
 	set_sauna_part(pos, p2, {x = 2, y = 1, z = 2}, "sauna_wand", 3)
 
-	set_sauna_part(pos, p2, {x = 0, y = 1, z = 3}, "sauna_sitz_bank", 1)  -- Hinten Links (z=3): Obere Sitzbank (Terrasse 2)
-	set_sauna_part(pos, p2, {x = 1, y = 1, z = 3}, "sauna_bett_fuss", 3)  -- Hinten Mitte (z=3): Obere Holz-Liege (Fußteil)
-	set_sauna_part(pos, p2, {x = 2, y = 1, z = 3}, "sauna_bett_kopf", 3)  -- Hinten Rechts (z=3): Obere Holz-Liege (Kopfteil an Wand)
+	set_sauna_part(pos, p2, {x = 0, y = 1, z = 3}, "sauna_sitz_ecke_oben", 0) -- Hinten Links (z=3): Obere Sitzbank (Terrasse 2)
+	set_sauna_part(pos, p2, {x = 1, y = 1, z = 3}, "sauna_bett_fuss_wand", 0) -- Hinten Mitte (z=3): Obere Holz-Liege (Fußteil)
+	set_sauna_part(pos, p2, {x = 2, y = 1, z = 3}, "sauna_bett_kopf_ecke", 0) -- Hinten Rechts (z=3): Obere Holz-Liege (Kopfteil)
 
-	-- === EBENE 2 (Y = 2, Gesamthöhe 3 Blöcke): Obere Wände + komplett geschlossene Holzdecke ===
+	-- === EBENE 2 (Y = 2, Gesamthöhe 3 Blöcke: Wände + geschlossene Decke) ===
 	for gx = 0, 2 do
 		for gz = 0, 3 do
 			local node_name = "sauna_decke_mitte"
@@ -375,7 +438,6 @@ local function build_full_sauna(pos, p2)
 	end
 end
 
--- Master-Block im Inventar
 minetest.register_node(modname .. ":sauna_komplett", {
 	description = "3x4x3 Terrassen-Sauna (L-Sitzbank, 2 Ebenen Holzbetten, Ofen & Glastuer)",
 	drawtype = "nodebox",
@@ -393,7 +455,6 @@ minetest.register_node(modname .. ":sauna_komplett", {
 	end,
 })
 
--- Einheitlicher Abbau-Handler für alle 3 Ebenen (Y = 0, 1, 2)
 local function destroy_whole_sauna(pos)
 	local meta = minetest.get_meta(pos)
 	local main_str = meta:get_string("main_pos")
@@ -414,8 +475,8 @@ local function destroy_whole_sauna(pos)
 	end
 end
 
--- Klick auf Holzbett (Kopfteil oder Fußteil): Tagsüber entspannt hinlegen, nachts schlafen
-for _, bed_part in ipairs({"sauna_bett_kopf", "sauna_bett_fuss"}) do
+-- Klick auf Holzbett (unten oder oben): Tagsüber liegen, nachts schlafen
+for _, bed_part in ipairs({"sauna_bett_kopf", "sauna_bett_fuss", "sauna_bett_kopf_ecke", "sauna_bett_fuss_wand"}) do
 	minetest.override_item(modname .. ":" .. bed_part, {
 		on_rightclick = function(pos, node, clicker)
 			local meta = minetest.get_meta(pos)
@@ -433,22 +494,24 @@ for _, bed_part in ipairs({"sauna_bett_kopf", "sauna_bett_fuss"}) do
 	})
 end
 
--- Klick auf L-Sitzbank (unten oder obere Terrasse): Hinsetzen
-minetest.override_item(modname .. ":sauna_sitz_bank", {
-	on_rightclick = function(pos, node, clicker)
-		local meta = minetest.get_meta(pos)
-		local main_str = meta:get_string("main_pos")
-		if main_str == "" then return end
-		local main_pos = minetest.string_to_pos(main_str)
-		local main_p2 = meta:get_int("main_p2")
+-- Klick auf L-Sitzbank (unten oder oben): Hinsetzen
+for _, seat_part in ipairs({"sauna_sitz_links", "sauna_sitz_ecke_oben"}) do
+	minetest.override_item(modname .. ":" .. seat_part, {
+		on_rightclick = function(pos, node, clicker)
+			local meta = minetest.get_meta(pos)
+			local main_str = meta:get_string("main_pos")
+			if main_str == "" then return end
+			local main_pos = minetest.string_to_pos(main_str)
+			local main_p2 = meta:get_int("main_p2")
 
-		local dir = minetest.facedir_to_dir(node.param2)
-		local yaw = minetest.dir_to_yaw(dir)
-		local exit_p = vector.add(main_pos, rotate_offset({x = 1, y = 0.2, z = 1}, main_p2))
-		use_sauna_spot({x = pos.x, y = pos.y - 0.42, z = pos.z}, "sit", 4.8, yaw, exit_p, clicker, false)
-	end,
-	on_destruct = destroy_whole_sauna,
-})
+			local dir = minetest.facedir_to_dir(node.param2)
+			local yaw = minetest.dir_to_yaw(dir) + (math.pi / 2)
+			local exit_p = vector.add(main_pos, rotate_offset({x = 1, y = 0.2, z = 1}, main_p2))
+			use_sauna_spot({x = pos.x, y = pos.y - 0.42, z = pos.z}, "sit", 4.8, yaw, exit_p, clicker, false)
+		end,
+		on_destruct = destroy_whole_sauna,
+	})
+end
 
 for _, part in ipairs({
 	"sauna_wand", "sauna_ecke", "sauna_wand_decke", "sauna_ecke_decke", "sauna_decke_mitte",
@@ -481,3 +544,4 @@ minetest.register_abm({
 		})
 	end,
 })
+
