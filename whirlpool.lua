@@ -271,7 +271,6 @@ local function clear_whirlpool_structure(pos, param2)
 		end
 	end
 end
-
 -- 5. ZUSTANDS-REGISTRIERUNG (Tür zu/auf, Blubber aus/an, Dusche aus/an)
 local function get_whirlpool_boxes(tuer_offen, dusche_an)
 	local boxes = {
@@ -329,3 +328,143 @@ for i = 1, 2 do
 					"mcl_badmoebel_klarglas.png",
 					"mcl_badmoebel_klarglas.png",
 					"mcl_badmoebel_klarglas.png",
+					"mcl_badmoebel_klarglas.png",
+				},
+				node_box = {
+					type = "fixed",
+					fixed = get_whirlpool_boxes(tuer == "auf", dusche == "an"),
+				},
+				collision_box = {
+					type = "fixed",
+					fixed = {
+						{-0.50, -0.50, -0.50, 0.50, 2.50, 0.50},
+					}
+				},
+				selection_box = {
+					type = "fixed",
+					fixed = {
+						{-0.50, -0.50, -0.50, 2.50, 2.50, 2.50},
+					}
+				},
+				groups = groups,
+
+				after_place_node = function(pos, placer)
+					local node = minetest.get_node(pos)
+					build_whirlpool_structure(pos, node.param2)
+				end,
+
+				on_destruct = function(pos)
+					for p2 = 0, 3 do
+						clear_whirlpool_structure(pos, p2)
+					end
+				end,
+
+				on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+					if not clicker or not clicker:is_player() then return end
+
+					if clicker:get_player_control().sneak then
+						toggle_whirlpool_sit(pos, node.param2, clicker)
+						return
+					end
+
+					local hit_world = pointed_thing and minetest.pointed_thing_to_face_pos(clicker, pointed_thing)
+					local dir = minetest.facedir_to_dir(node.param2)
+					local right = {x = -dir.z, y = 0, z = dir.x}
+
+					local lx, ly, lz = 1.0, 0.5, 1.0
+					if hit_world then
+						local rel = vector.subtract(hit_world, pos)
+						lx = rel.x * right.x + rel.z * right.z
+						ly = rel.y
+						lz = rel.x * dir.x + rel.z * dir.z
+					end
+
+					local next_tuer = tuer
+					local next_blubber = blubber
+					local next_dusche = dusche
+
+					if lz < 0.25 and lx >= 0.40 and lx <= 1.60 then
+						next_tuer = (tuer == "zu") and "auf" or "zu"
+					elseif (lz > 1.85 and lx >= 0.55 and lx <= 1.45 and ly > 0.85) or ly > 1.65 then
+						next_dusche = (dusche == "aus") and "an" or "aus"
+					elseif ly < 0.58 and lx > -0.25 and lx < 2.25 and lz > 0.15 and lz < 2.25 then
+						toggle_whirlpool_sit(pos, node.param2, clicker)
+						return
+					else
+						next_blubber = (blubber == "aus") and "an" or "aus"
+					end
+
+					local target_name = string.format("%s:whirlpool_%s_%s_%s", modname, next_tuer, next_blubber, next_dusche)
+					if target_name ~= node.name then
+						node.name = target_name
+						minetest.swap_node(pos, node)
+						ensure_water_overlay(pos, node.param2)
+					end
+				end,
+			})
+		end
+	end
+end
+
+-- 6. PARTIKEL-EFFEKTE (Blubberbläschen & Regendusche)
+minetest.register_abm({
+	label = "Whirlpool Effekte",
+	nodenames = {
+		modname .. ":whirlpool_zu_an_aus", modname .. ":whirlpool_zu_an_an",
+		modname .. ":whirlpool_auf_an_aus", modname .. ":whirlpool_auf_an_an",
+		modname .. ":whirlpool_zu_aus_an", modname .. ":whirlpool_auf_aus_an",
+	},
+	interval = 0.4,
+	chance = 1,
+	action = function(pos, node)
+		local center = get_whirlpool_center(pos, node.param2)
+
+		if node.name:find("_an_aus") or node.name:find("_an_an") then
+			minetest.add_particlespawner({
+				amount = 24,
+				time = 0.4,
+				minpos = {x = center.x - 1.15, y = center.y - 0.35, z = center.z - 1.15},
+				maxpos = {x = center.x + 1.15, y = center.y - 0.10, z = center.z + 1.15},
+				minvel = {x = -0.1, y = 0.8, z = -0.1},
+				maxvel = {x = 0.1, y = 1.5, z = 0.1},
+				minexptime = 0.4,
+				maxexptime = 0.7,
+				minsize = 1.2,
+				maxsize = 2.4,
+				texture = "mcl_badmoebel_blase.png",
+			})
+		end
+
+		if node.name:find("_an$") then
+			minetest.add_particlespawner({
+				amount = 35,
+				time = 0.4,
+				minpos = {x = center.x - 0.32, y = pos.y + 2.30, z = center.z - 0.32},
+				maxpos = {x = center.x + 0.32, y = pos.y + 2.30, z = center.z + 0.32},
+				minvel = {x = 0, y = -3.0, z = 0},
+				maxvel = {x = 0, y = -4.2, z = 0},
+				minexptime = 0.5,
+				maxexptime = 0.75,
+				minsize = 1.0,
+				maxsize = 1.8,
+				texture = "mcl_badmoebel_wasser.png",
+			})
+		end
+	end,
+})
+
+-- 7. LBM ZUM WIEDERHERSTELLEN DES WASSERS BEIM WELTLADEN
+minetest.register_lbm({
+	label = "Whirlpool Wasser wiederherstellen",
+	name = modname .. ":restore_whirlpool_water",
+	nodenames = {
+		modname .. ":whirlpool_zu_aus_aus", modname .. ":whirlpool_zu_aus_an",
+		modname .. ":whirlpool_zu_an_aus", modname .. ":whirlpool_zu_an_an",
+		modname .. ":whirlpool_auf_aus_aus", modname .. ":whirlpool_auf_aus_an",
+		modname .. ":whirlpool_auf_an_aus", modname .. ":whirlpool_auf_an_an",
+	},
+	run_at_every_load = true,
+	action = function(pos, node)
+		ensure_water_overlay(pos, node.param2)
+	end,
+})
