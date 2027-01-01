@@ -160,7 +160,7 @@ minetest.register_entity(modname .. ":whirlpool_sitz_entity", {
 
 local function rotate_offset(off, param2)
 	local dir = minetest.facedir_to_dir(param2)
-	local right = {x = -dir.z, y = 0, z = dir.x}
+	local right = {x = -dir.z, y = 0, z = -dir.x}
 	return {
 		x = right.x * off.x + dir.x * off.z,
 		y = off.y,
