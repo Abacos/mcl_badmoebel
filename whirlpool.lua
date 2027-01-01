@@ -109,9 +109,9 @@ minetest.register_node(modname .. ":whirlpool_wasser_mitte", {
 	pointable = false,
 	sunlight_propagates = true,
 	use_texture_alpha = "blend",
-	tiles = {
+		tiles = {
 		{
-			name = "mcl_badmoebel_flusswasser.png",
+			name = "mcl_badmoebel_flusswasser.png^[opacity:150",
 			backface_culling = false,
 			animation = {
 				type = "vertical_frames",
