@@ -1,16 +1,49 @@
 local modname = mcl_badmoebel.modname
 
 -- 1. WASSER-OVERLAY (1x1 animiertes Flusswasser für alle 9 Felder)
-mcl_badmoebel.register_water_overlay(
-	modname .. ":mesh_wasser_whirlpool",
-	"mcl_badmoebel_flusswasser.png",
-	{-0.50, -0.02, -0.50, 0.50, 0.02, 0.50}
-)
+-- Direkte Entity-Definition auf exakt Y = +0.35 (knapp unter dem 0.50-Beckenrand, deutlich über der 0.05-Sitzstufe)
+minetest.register_node(modname .. ":wasser_whirlpool_node", {
+	description = "Whirlpool Wasser Mesh",
+	drawtype = "nodebox",
+	paramtype = "light",
+	use_texture_alpha = "blend",
+	tiles = {
+		{
+			name = "mcl_badmoebel_flusswasser.png",
+			animation = {
+				type = "vertical_frames",
+				aspect_w = 16,
+				aspect_h = 16,
+				length = 1.5,
+			},
+		},
+	},
+	node_box = {
+		type = "fixed",
+		fixed = {{-0.50, -0.02, -0.50, 0.50, 0.02, 0.50}},
+	},
+	groups = {not_in_creative_inventory = 1},
+})
+
+minetest.register_entity(modname .. ":mesh_wasser_whirlpool", {
+	initial_properties = {
+		visual = "wielditem",
+		wield_item = modname .. ":wasser_whirlpool_node",
+		visual_size = {x = 0.667, y = 0.667},
+		physical = false,
+		pointable = false,
+		static_save = true,
+	},
+})
 
 local function set_water_at(pos, show)
-	-- pos.y + 0.85 ergibt durch das 0.5-Wielditem-Offset exakt Y = +0.35 im Block (unterhalb des 0.50-Rands, oberhalb der 0.05-Sitzstufe!)
-	local wpos = {x = pos.x, y = pos.y + 0.85, z = pos.z}
-	mcl_badmoebel.remove_overlays_near(wpos, 0.55, "mesh_wasser_whirlpool")
+	local wpos = {x = pos.x, y = pos.y + 0.35, z = pos.z}
+	for _, obj in ipairs(minetest.get_objects_inside_radius(wpos, 0.45)) do
+		local ent = obj:get_luaentity()
+		if ent and ent.name == modname .. ":mesh_wasser_whirlpool" then
+			obj:remove()
+		end
+	end
 	if show then
 		minetest.add_entity(wpos, modname .. ":mesh_wasser_whirlpool")
 	end
@@ -44,8 +77,6 @@ minetest.register_node(modname .. ":whirlpool_unten_ecke", {
 	},
 	groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
 	drop = modname .. ":whirlpool_komplett",
-	after_place_node = function(pos) set_water_at(pos, true) end,
-	on_destruct = function(pos) set_water_at(pos, false) end,
 })
 
 minetest.register_node(modname .. ":whirlpool_unten_seite", {
@@ -64,11 +95,8 @@ minetest.register_node(modname .. ":whirlpool_unten_seite", {
 	},
 	groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
 	drop = modname .. ":whirlpool_komplett",
-	after_place_node = function(pos) set_water_at(pos, true) end,
-	on_destruct = function(pos) set_water_at(pos, false) end,
 })
 
--- Einstieg vorne mittig: Von außen Treppe hoch UND von innen Treppe runter (kein Klotz mehr!)
 minetest.register_node(modname .. ":whirlpool_unten_einstieg", {
 	description = "Whirlpool Einstieg & Treppe (Weiss, beidseitig)",
 	drawtype = "nodebox",
@@ -78,21 +106,15 @@ minetest.register_node(modname .. ":whirlpool_unten_einstieg", {
 	node_box = {
 		type = "fixed",
 		fixed = {
-			-- Bodenplatte durchgehend
 			{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
-			-- Innere Einstiegs-/Sitzstufe (+Z = ins Becken)
 			{-0.50, -0.35, -0.50, 0.50, 0.05, 0.50},
-			-- Schmale obere Türschwelle außen (-Z), bündig mit dem Beckenrand
 			{-0.50, 0.05, -0.50, 0.50, 0.50, -0.25},
-			-- 2 Außentreppenstufen vorne (-Z) zum bequemen Hochsteigen
 			{-0.45, -0.50, -1.25, 0.45, -0.15, -0.50},
 			{-0.45, -0.15, -0.88, 0.45, 0.20, -0.50},
 		}
 	},
 	groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
 	drop = modname .. ":whirlpool_komplett",
-	after_place_node = function(pos) set_water_at(pos, true) end,
-	on_destruct = function(pos) set_water_at(pos, false) end,
 })
 
 for _, state in ipairs({"aus", "an"}) do
@@ -110,8 +132,6 @@ for _, state in ipairs({"aus", "an"}) do
 		},
 		groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
 		drop = modname .. ":whirlpool_komplett",
-		after_place_node = function(pos) set_water_at(pos, true) end,
-		on_destruct = function(pos) set_water_at(pos, false) end,
 	})
 end
 
@@ -206,15 +226,8 @@ for _, state in ipairs({"zu", "auf"}) do
 		end,
 	})
 end
--- 4. MEHRSPIELER-SITZ-ENTITY (5 Sitzplätze im fertigen 3x3 Whirlpool)
-local sitz_offsets = {
-	{x = 1, y = -0.35, z = 2},
-	{x = 0, y = -0.35, z = 2},
-	{x = 2, y = -0.35, z = 2},
-	{x = 0, y = -0.35, z = 1},
-	{x = 2, y = -0.35, z = 1},
-}
 
+-- 4. MEHRSPIELER-SITZ-ENTITY (Hinsetzen direkt auf die angeklickte Innen-Treppe!)
 minetest.register_entity(modname .. ":whirlpool_sitz_entity", {
 	initial_properties = {
 		visual = "sprite",
@@ -242,47 +255,36 @@ minetest.register_entity(modname .. ":whirlpool_sitz_entity", {
 	end,
 })
 
-local function sit_in_whirlpool(main_pos, param2, player)
+local function sit_on_step(step_pos, step_param2, main_pos, main_p2, player)
 	if not player or not player:is_player() then return end
-	local center = vector.add(main_pos, rotate_offset({x = 1, y = 0.5, z = 1}, param2))
 
-	for _, obj in ipairs(minetest.get_objects_inside_radius(center, 2.5)) do
+	-- Prüfen, ob Spieler schon auf dieser Treppenstufe sitzt -> aufstehen
+	for _, obj in ipairs(minetest.get_objects_inside_radius(step_pos, 0.7)) do
 		local ent = obj:get_luaentity()
-		if ent and ent.name == modname .. ":whirlpool_sitz_entity" and ent.sitter == player then
-			ent.sitter = nil
-			player:set_detach()
-			mcl_badmoebel.set_player_pose(player, "stand", 0)
-			if ent.exit_pos then player:set_pos(ent.exit_pos) end
-			obj:remove()
+		if ent and ent.name == modname .. ":whirlpool_sitz_entity" then
+			if ent.sitter == player then
+				ent.sitter = nil
+				player:set_detach()
+				mcl_badmoebel.set_player_pose(player, "stand", 0)
+				if ent.exit_pos then player:set_pos(ent.exit_pos) end
+				obj:remove()
+			end
 			return
 		end
 	end
 
-	local belegt = {}
-	for _, obj in ipairs(minetest.get_objects_inside_radius(center, 2.5)) do
-		local ent = obj:get_luaentity()
-		if ent and ent.name == modname .. ":whirlpool_sitz_entity" and ent.slot then
-			belegt[ent.slot] = true
-		end
-	end
+	-- Blickrichtung zur Beckenmitte berechnen
+	local center = vector.add(main_pos, rotate_offset({x = 1, y = 0, z = 1}, main_p2))
+	local to_center = vector.subtract(center, step_pos)
+	local yaw = minetest.dir_to_yaw(to_center)
 
-	local frei = nil
-	for i = 1, #sitz_offsets do
-		if not belegt[i] then frei = i break end
-	end
-	if not frei then
-		minetest.chat_send_player(player:get_player_name(), "Alle 5 Sitzplätze im Whirlpool sind belegt.")
-		return
-	end
-
-	local sit_pos = vector.add(main_pos, rotate_offset(sitz_offsets[frei], param2))
-	local exit_pos = vector.add(main_pos, rotate_offset({x = 1, y = 0.85, z = 1}, param2))
+	local sit_pos = {x = step_pos.x, y = step_pos.y - 0.35, z = step_pos.z}
+	local exit_pos = {x = center.x, y = center.y + 0.85, z = center.z}
 	local seat = minetest.add_entity(sit_pos, modname .. ":whirlpool_sitz_entity")
 	if seat then
-		seat:set_yaw(minetest.dir_to_yaw(minetest.facedir_to_dir(param2)) + math.pi)
+		seat:set_yaw(yaw)
 		local ent = seat:get_luaentity()
 		ent.sitter = player
-		ent.slot = frei
 		ent.exit_pos = exit_pos
 		player:set_attach(seat, "", {x = 0, y = 4.8, z = 0}, {x = 0, y = 0, z = 0})
 		mcl_badmoebel.set_player_pose(player, "sit", 4.8)
@@ -338,7 +340,7 @@ end
 
 -- Master-Block im Inventar (setzt sofort den kompletten 3x3 Whirlpool)
 minetest.register_node(modname .. ":whirlpool_komplett", {
-	description = "3x3 Whirlpool-Duschkombi (Komplett, Weiss/Klarglas, 5 Sitze)",
+	description = "3x3 Whirlpool-Duschkombi (Komplett, Weiss/Klarglas, 8 Sitzplaetze)",
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
@@ -377,42 +379,48 @@ local function destroy_whole_whirlpool(pos)
 	end
 end
 
--- Klick- & Abbau-Logik für alle 9 unteren Beckenblöcke
-for _, suffix in ipairs({"unten_ecke", "unten_seite", "unten_einstieg", "mitte_aus", "mitte_an"}) do
-	minetest.override_item(modname .. ":whirlpool_" .. suffix, {
+-- TREPPEN / SITZBÄNKE INNEN: Rechtsklick = Hinsetzen direkt auf diese Treppenstufe
+for _, step_suffix in ipairs({"unten_ecke", "unten_seite", "unten_einstieg"}) do
+	minetest.override_item(modname .. ":whirlpool_" .. step_suffix, {
 		on_rightclick = function(pos, node, clicker)
 			local meta = minetest.get_meta(pos)
 			local main_str = meta:get_string("main_pos")
 			if main_str == "" then return end
 			local main_pos = minetest.string_to_pos(main_str)
 			local main_p2 = meta:get_int("main_p2")
+			sit_on_step(pos, node.param2, main_pos, main_p2, clicker)
+		end,
+		on_destruct = destroy_whole_whirlpool,
+	})
+end
 
-			if clicker and clicker:get_player_control().sneak then
-				sit_in_whirlpool(main_pos, main_p2, clicker)
-				return
-			end
+-- BODENFLIESE IN DER MITTE: Rechtsklick = Blubber an/aus (und Wasser auffrischen)
+for _, mitte_suffix in ipairs({"mitte_aus", "mitte_an"}) do
+	minetest.override_item(modname .. ":whirlpool_" .. mitte_suffix, {
+		on_rightclick = function(pos, node)
+			local meta = minetest.get_meta(pos)
+			local saved_main = meta:get_string("main_pos")
+			local saved_p2 = meta:get_int("main_p2")
 
-			local mitte_pos = vector.add(main_pos, rotate_offset({x = 1, y = 0, z = 1}, main_p2))
-			local mn = minetest.get_node(mitte_pos)
-			local m_meta = minetest.get_meta(mitte_pos)
-			local saved_main = m_meta:get_string("main_pos")
-			local saved_p2 = m_meta:get_int("main_p2")
+			local next_name = (node.name == modname .. ":whirlpool_mitte_aus")
+				and (modname .. ":whirlpool_mitte_an")
+				or (modname .. ":whirlpool_mitte_aus")
 
-			if mn.name == modname .. ":whirlpool_mitte_aus" then
-				minetest.swap_node(mitte_pos, {name = modname .. ":whirlpool_mitte_an", param2 = mn.param2})
-			elseif mn.name == modname .. ":whirlpool_mitte_an" then
-				minetest.swap_node(mitte_pos, {name = modname .. ":whirlpool_mitte_aus", param2 = mn.param2})
-			end
-			local new_meta = minetest.get_meta(mitte_pos)
+			minetest.swap_node(pos, {name = next_name, param2 = node.param2})
+			local new_meta = minetest.get_meta(pos)
 			new_meta:set_string("main_pos", saved_main)
 			new_meta:set_int("main_p2", saved_p2)
 
-			-- Alle 9 Wasser-Overlays auffrischen
-			for gx = 0, 2 do
-				for gz = 0, 2 do
-					local wp = vector.add(main_pos, rotate_offset({x = gx, y = 0, z = gz}, main_p2))
-					set_water_at(wp, true)
+			if saved_main ~= "" then
+				local main_pos = minetest.string_to_pos(saved_main)
+				for gx = 0, 2 do
+					for gz = 0, 2 do
+						local wp = vector.add(main_pos, rotate_offset({x = gx, y = 0, z = gz}, saved_p2))
+						set_water_at(wp, true)
+					end
 				end
+			else
+				set_water_at(pos, true)
 			end
 		end,
 		on_destruct = destroy_whole_whirlpool,
@@ -491,3 +499,4 @@ minetest.register_lbm({
 		set_water_at(pos, true)
 	end,
 })
+
