@@ -3,8 +3,9 @@ local modname = mcl_badmoebel.modname
 -- Echte funktionierende VoxeLibre-Texturen
 local holz_tile = "mcl_core_planks_spruce.png"
 local glas_tile = "mcl_badmoebel_klarglas.png"
-local ofen_tile = "mcl_core_cobble.png"
+local ofen_tile = "mcl_core_andesite.png"
 local glut_tile = "mcl_core_redstone_block.png"
+
 
 local function rotate_offset(off, param2)
 	local dir = minetest.facedir_to_dir(param2)
