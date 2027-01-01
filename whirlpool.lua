@@ -1,6 +1,6 @@
 local modname = mcl_badmoebel.modname
 
--- 1. HILFSFUNKTIONEN & TEXTUR-DEFINITION (animiertes Flusswasser oben, rein weiße Keramik an allen Seiten!)
+-- 1. TEXTUREN & HILFSFUNKTIONEN
 local wasser_tile = {
 	name = "mcl_badmoebel_flusswasser.png",
 	animation = {
@@ -9,16 +9,6 @@ local wasser_tile = {
 		aspect_h = 16,
 		length = 1.5,
 	},
-}
-
--- tiles[1] = Oben (animiertes Flusswasser), tiles[2..6] = Unten & alle 4 Seiten (rein weiße Keramik)
-local whirlpool_tiles = {
-	wasser_tile,
-	"mcl_badmoebel_keramik.png",
-	"mcl_badmoebel_keramik.png",
-	"mcl_badmoebel_keramik.png",
-	"mcl_badmoebel_keramik.png",
-	"mcl_badmoebel_keramik.png",
 }
 
 local function rotate_offset(off, param2)
@@ -31,23 +21,18 @@ local function rotate_offset(off, param2)
 	}
 end
 
--- 2. HILFSBLÖCKE FÜR UNTEREN WEISSEN BECKENRAND (INKL. ECKE, TREPPE & WASSERSPIEGEL IM INNEREN)
+-- 2. UNTERE BECKENBLÖCKE: 100 % REIN WEISSE KERAMIK (KEIN WASSER AUF WANNE ODER TREPPE!)
 minetest.register_node(modname .. ":whirlpool_unten_ecke", {
 	description = "Whirlpool Becken-Ecke (Weiss)",
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = whirlpool_tiles,
+	tiles = {"mcl_badmoebel_keramik.png"},
 	node_box = {
 		type = "fixed",
 		fixed = {
-			-- Boden
 			{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
-			-- Innere Sitzstufe
 			{-0.50, -0.35, -0.50, 0.50, 0.05, 0.50},
-			-- Wasserspiegel NUR im Beckeninneren (-0.25 .. 0.50), schaut nicht außen raus!
-			{-0.25, 0.05, -0.25, 0.50, 0.36, 0.50},
-			-- Hoher weißer Außenrand vorne (-Z) und links (-X)
 			{-0.50, 0.05, -0.50, 0.50, 0.50, -0.25},
 			{-0.50, 0.05, -0.50, -0.25, 0.50, 0.50},
 		}
@@ -61,15 +46,12 @@ minetest.register_node(modname .. ":whirlpool_unten_seite", {
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = whirlpool_tiles,
+	tiles = {"mcl_badmoebel_keramik.png"},
 	node_box = {
 		type = "fixed",
 		fixed = {
 			{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
 			{-0.50, -0.35, -0.50, 0.50, 0.05, 0.50},
-			-- Wasserspiegel NUR innen (-0.25 .. 0.50)
-			{-0.50, 0.05, -0.25, 0.50, 0.36, 0.50},
-			-- Hoher weißer Außenrand (-Z = außen)
 			{-0.50, 0.05, -0.50, 0.50, 0.50, -0.25},
 		}
 	},
@@ -82,17 +64,13 @@ minetest.register_node(modname .. ":whirlpool_unten_einstieg", {
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	tiles = whirlpool_tiles,
+	tiles = {"mcl_badmoebel_keramik.png"},
 	node_box = {
 		type = "fixed",
 		fixed = {
 			{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
 			{-0.50, -0.35, -0.50, 0.50, 0.05, 0.50},
-			-- Wasserspiegel NUR innen hinter der Schwelle (-0.25 .. 0.50)
-			{-0.50, 0.05, -0.25, 0.50, 0.36, 0.50},
-			-- Schmale obere Türschwelle außen (-Z)
 			{-0.50, 0.05, -0.50, 0.50, 0.50, -0.25},
-			-- 2 Außentreppenstufen vorne (-Z)
 			{-0.45, -0.50, -1.25, 0.45, -0.15, -0.50},
 			{-0.45, -0.15, -0.88, 0.45, 0.20, -0.50},
 		}
@@ -101,18 +79,18 @@ minetest.register_node(modname .. ":whirlpool_unten_einstieg", {
 	drop = modname .. ":whirlpool_komplett",
 })
 
+-- Weiße Bodenfliese in der Mitte (unten weiß, darüber transparentes Wasser!)
 for _, state in ipairs({"aus", "an"}) do
 	minetest.register_node(modname .. ":whirlpool_mitte_" .. state, {
 		description = "Whirlpool Mittelfliese",
 		drawtype = "nodebox",
 		paramtype = "light",
 		paramtype2 = "facedir",
-		tiles = whirlpool_tiles,
+		tiles = {"mcl_badmoebel_keramik.png"},
 		node_box = {
 			type = "fixed",
 			fixed = {
-				-- Boden + vollflächiges Wasser in der Mitte auf exakt derselben Höhe Y = 0.36
-				{-0.50, -0.50, -0.50, 0.50, 0.36, 0.50},
+				{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
 			}
 		},
 		groups = {pickaxey = 1, hand = 1, not_in_creative_inventory = 1},
@@ -120,7 +98,29 @@ for _, state in ipairs({"aus", "an"}) do
 	})
 end
 
--- 3. OBERE GLAS-ELEMENTE (4x Glasecke, 3x Vorwand-Duschwand, 1x Glastür)
+-- 3. TRANSPARENTE WASSER-EBENE (sitzt auf Y = +1 als schwebende transparente Wasseroberfläche auf Y = -0.64 = exakt +0.36 im Becken!)
+minetest.register_node(modname .. ":whirlpool_wasser_mitte", {
+	description = "Whirlpool Transparentes Flusswasser",
+	drawtype = "nodebox",
+	paramtype = "light",
+	paramtype2 = "facedir",
+	walkable = false,
+	pointable = false,
+	sunlight_propagates = true,
+	use_texture_alpha = "blend",
+	tiles = {wasser_tile},
+	node_box = {
+		type = "fixed",
+		fixed = {
+			-- Deckt das gesamte innere Becken (-1.25 .. +1.25) auf Höhe Y = +0.36 ab, ohne durch den weißen Rand zu schauen!
+			{-1.25, -0.66, -1.25, 1.25, -0.64, 1.25},
+		}
+	},
+	groups = {not_in_creative_inventory = 1},
+	drop = "",
+})
+
+-- 4. OBERE GLAS-ELEMENTE (4x Glasecke, 3x Vorwand-Duschwand, 1x Glastür)
 minetest.register_node(modname .. ":whirlpool_glas_ecke", {
 	description = "Whirlpool Glas-Ecke",
 	drawtype = "nodebox",
@@ -211,7 +211,7 @@ for _, state in ipairs({"zu", "auf"}) do
 		end,
 	})
 end
--- 4. MEHRSPIELER-SITZ-ENTITY (Hinsetzen direkt auf die angeklickte Innen-Treppe)
+-- 5. MEHRSPIELER-SITZ-ENTITY (Hinsetzen direkt auf die angeklickte Innen-Treppe)
 minetest.register_entity(modname .. ":whirlpool_sitz_entity", {
 	initial_properties = {
 		visual = "sprite",
@@ -273,7 +273,7 @@ local function sit_on_step(step_pos, step_param2, main_pos, main_p2, player)
 	end
 end
 
--- 5. KOMPLETT-BAUSATZ: 1 BLOCK PLATZIEREN -> GANZER 3x3 WHIRLPOOL FERTIG!
+-- 6. KOMPLETT-BAUSATZ: 1 BLOCK PLATZIEREN -> GANZER 3x3 WHIRLPOOL FERTIG!
 local function rot_p2(base_p2, turn)
 	return (base_p2 + turn) % 4
 end
@@ -299,11 +299,13 @@ local function build_full_whirlpool(pos, p2)
 		meta:set_int("main_p2", p2)
 	end
 
+	-- Obere Glasumrandung + schwebende transparente Wasserfläche in der Mitte (x=1, y=1, z=1)
 	local layout_oben = {
 		{x = 0, z = 0, name = "whirlpool_glas_ecke", turn = 0},
 		{x = 1, z = 0, name = "whirlpool_wand_tuer_zu", turn = 0},
 		{x = 2, z = 0, name = "whirlpool_glas_ecke", turn = 3},
 		{x = 0, z = 1, name = "whirlpool_wand_dusche_aus", turn = 1},
+		{x = 1, z = 1, name = "whirlpool_wasser_mitte", turn = 0},
 		{x = 2, z = 1, name = "whirlpool_wand_dusche_aus", turn = 3},
 		{x = 0, z = 2, name = "whirlpool_glas_ecke", turn = 1},
 		{x = 1, z = 2, name = "whirlpool_wand_dusche_aus", turn = 2},
