@@ -8,8 +8,9 @@ mcl_badmoebel.register_water_overlay(
 )
 
 local function set_water_at(pos, show)
-	local wpos = {x = pos.x, y = pos.y + 0.56, z = pos.z}
-	mcl_badmoebel.remove_overlays_near(wpos, 0.45, "mesh_wasser_whirlpool")
+	-- pos.y + 0.85 ergibt durch das 0.5-Wielditem-Offset exakt Y = +0.35 im Block (unterhalb des 0.50-Rands, oberhalb der 0.05-Sitzstufe!)
+	local wpos = {x = pos.x, y = pos.y + 0.85, z = pos.z}
+	mcl_badmoebel.remove_overlays_near(wpos, 0.55, "mesh_wasser_whirlpool")
 	if show then
 		minetest.add_entity(wpos, modname .. ":mesh_wasser_whirlpool")
 	end
@@ -25,7 +26,7 @@ local function rotate_offset(off, param2)
 	}
 end
 
--- 2. HILFSBLÖCKE FÜR UNTEREN WEISSEN BECKENRAND (INKL. ECKE & TREPPE)
+-- 2. HILFSBLÖCKE FÜR UNTEREN WEISSEN BECKENRAND (INKL. ECKE & BEIDSEITIGER TREPPE)
 minetest.register_node(modname .. ":whirlpool_unten_ecke", {
 	description = "Whirlpool Becken-Ecke (Weiss)",
 	drawtype = "nodebox",
@@ -67,8 +68,9 @@ minetest.register_node(modname .. ":whirlpool_unten_seite", {
 	on_destruct = function(pos) set_water_at(pos, false) end,
 })
 
+-- Einstieg vorne mittig: Von außen Treppe hoch UND von innen Treppe runter (kein Klotz mehr!)
 minetest.register_node(modname .. ":whirlpool_unten_einstieg", {
-	description = "Whirlpool Einstieg & Treppe (Weiss)",
+	description = "Whirlpool Einstieg & Treppe (Weiss, beidseitig)",
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "facedir",
@@ -76,7 +78,13 @@ minetest.register_node(modname .. ":whirlpool_unten_einstieg", {
 	node_box = {
 		type = "fixed",
 		fixed = {
-			{-0.50, -0.50, -0.50, 0.50, 0.50, 0.50},
+			-- Bodenplatte durchgehend
+			{-0.50, -0.50, -0.50, 0.50, -0.35, 0.50},
+			-- Innere Einstiegs-/Sitzstufe (+Z = ins Becken)
+			{-0.50, -0.35, -0.50, 0.50, 0.05, 0.50},
+			-- Schmale obere Türschwelle außen (-Z), bündig mit dem Beckenrand
+			{-0.50, 0.05, -0.50, 0.50, 0.50, -0.25},
+			-- 2 Außentreppenstufen vorne (-Z) zum bequemen Hochsteigen
 			{-0.45, -0.50, -1.25, 0.45, -0.15, -0.50},
 			{-0.45, -0.15, -0.88, 0.45, 0.20, -0.50},
 		}
@@ -151,11 +159,14 @@ for _, state in ipairs({"aus", "an"}) do
 		on_rightclick = function(pos, node)
 			local meta = minetest.get_meta(pos)
 			local main_str = meta:get_string("main_pos")
+			local main_p2 = meta:get_int("main_p2")
 			local next_state = (state == "aus") and "an" or "aus"
 			node.name = modname .. ":whirlpool_wand_dusche_" .. next_state
 			minetest.swap_node(pos, node)
 			if main_str ~= "" then
-				minetest.get_meta(pos):set_string("main_pos", main_str)
+				local new_meta = minetest.get_meta(pos)
+				new_meta:set_string("main_pos", main_str)
+				new_meta:set_int("main_p2", main_p2)
 			end
 		end,
 	})
@@ -183,11 +194,14 @@ for _, state in ipairs({"zu", "auf"}) do
 		on_rightclick = function(pos, node)
 			local meta = minetest.get_meta(pos)
 			local main_str = meta:get_string("main_pos")
+			local main_p2 = meta:get_int("main_p2")
 			local next_state = (state == "zu") and "auf" or "zu"
 			node.name = modname .. ":whirlpool_wand_tuer_" .. next_state
 			minetest.swap_node(pos, node)
 			if main_str ~= "" then
-				minetest.get_meta(pos):set_string("main_pos", main_str)
+				local new_meta = minetest.get_meta(pos)
+				new_meta:set_string("main_pos", main_str)
+				new_meta:set_int("main_p2", main_p2)
 			end
 		end,
 	})
@@ -392,7 +406,14 @@ for _, suffix in ipairs({"unten_ecke", "unten_seite", "unten_einstieg", "mitte_a
 			local new_meta = minetest.get_meta(mitte_pos)
 			new_meta:set_string("main_pos", saved_main)
 			new_meta:set_int("main_p2", saved_p2)
-			set_water_at(mitte_pos, true)
+
+			-- Alle 9 Wasser-Overlays auffrischen
+			for gx = 0, 2 do
+				for gz = 0, 2 do
+					local wp = vector.add(main_pos, rotate_offset({x = gx, y = 0, z = gz}, main_p2))
+					set_water_at(wp, true)
+				end
+			end
 		end,
 		on_destruct = destroy_whole_whirlpool,
 	})
