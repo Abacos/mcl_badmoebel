@@ -2,7 +2,7 @@ local modname = mcl_badmoebel.modname
 
 -- 1. UNSICHTBARES WASSER-OVERLAY (animiertes Flusswasser)
 mcl_badmoebel.register_water_overlay(
-	modename .. ":mesh_wasser_whirlpool",
+	modname .. ":mesh_wasser_whirlpool",
 	"mcl_badmoebel_flusswasser.png",
 	{-1.38, -0.02, -1.38, 1.38, 0.02, 1.38}
 )
