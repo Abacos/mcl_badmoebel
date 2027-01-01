@@ -119,36 +119,7 @@ minetest.register_node(modname .. ":whirlpool_innen", {
 		end
 	end,
 })
-minetest.register_node(modname .. ":whirlpool_wasser", {
-	description = "Whirlpool Flusswasser",
-	drawtype = "nodebox",
-	paramtype = "light",
-	paramtype2 = "facedir",
-	walkable = false,
-	pointable = false,
-	sunlight_propagates = true,
-	use_texture_alpha = "blend",
-	tiles = {
-		{
-			name = "mcl_badmoebel_flusswasser.png",
-			animation = {
-				type = "vertical_frames",
-				aspect_w = 16,
-				aspect_h = 16,
-				length = 1.5,
-			},
-		},
-	},
-	node_box = {
-		type = "fixed",
-		fixed = {
-			-- Wannenboden + Sitzbank unten + animierte Wasseroberfläche oben auf Y = 0.58
-			{-0.50, -0.50, -0.50, 0.50, 0.12, 0.50},
-		}
-	},
-	groups = {not_in_creative_inventory = 1},
-	drop = "",
-})
+
 
 -- 3. MEHRSPIELER-SITZ-ENTITY (5 Sitzplätze im Whirlpool)
 local sitz_offsets = {
@@ -190,7 +161,7 @@ minetest.register_entity(modname .. ":whirlpool_sitz_entity", {
 
 local function rotate_offset(off, param2)
 	local dir = minetest.facedir_to_dir(param2)
-	local right = {x = -dir.z, y = 0, z = -dir.x}
+	local right = {x = dir.z, y = 0, z = -dir.x}
 	return {
 		x = right.x * off.x + dir.x * off.z,
 		y = off.y,
@@ -254,7 +225,7 @@ end
 
 -- 4. HILFSFUNKTIONEN FÜR SOCKEL-RASTER & WASSER-OVERLAY
 local function get_whirlpool_center(pos, param2)
-	return vector.add(pos, rotate_offset({x = 1.0, y = 0.56, z = 1.0}, param2))
+	return vector.add(pos, rotate_offset({x = 1.0, y = 1.05, z = 1.0}, param2))
 end
 
 local function ensure_water_overlay(pos, param2)
